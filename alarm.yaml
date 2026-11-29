@@ -33,7 +33,7 @@ light:
   - platform: i2s_clockless_led_strip
     name: Alarm LED
     id: light_i2s_clockless_led_strip_1
-    pin: GPIO1
+    pin: GPIO21
     channel_colors: GRB
     num_leds: 1
     # Stay dark after reboot until Home Assistant sets an alarm state.
