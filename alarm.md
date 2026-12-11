@@ -6,6 +6,9 @@ https://esphome.io/components/select/template/
     Pin     | func
 GPIO_NUM_48 | onboard RGB LED (i2s_clockless_led_strip, GRB, 1 led)
 
+# Diagnostics
+`sensor.alarm_wifi_signal`: Wi-Fi RSSI in dBm, every 60s.
+
 # Alarm states
 Shared config: `packages/alarm_state.yaml` (LED, select, UAP text_sensor),
 included with vars `led_pin` and `none_brightness` (here 50%).

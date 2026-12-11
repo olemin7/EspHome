@@ -57,6 +57,9 @@ i2c:
     sda: 6
 
 sensor:
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
   - platform: bme680
     id: sensor_bme680_1
     i2c_id: i2c_1

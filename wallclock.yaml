@@ -85,6 +85,9 @@ number:
         - component.update: ambient_light_raw
           
 sensor:
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
   - platform: adc
     name: ambient_light
     id: ambient_light_raw
