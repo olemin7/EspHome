@@ -23,6 +23,10 @@ GPIO_NUM_10 |     |      |
 GPIO_NUM_20 |     | RX   |
 GPIO_NUM_21 |     | TX   |
 
+# Alarm LED
+Same "Alarm State" logic as alarm.yaml, from `packages/alarm_state.yaml`
+(see alarm.md). LED on GPIO21, "None" green at 20%.
+
 # Display MAX7219 
 https://fonts2u.com/pixelmix-regular.font?ptext=12%3A33&size=
 

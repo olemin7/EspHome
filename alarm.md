@@ -7,12 +7,14 @@ https://esphome.io/components/select/template/
 GPIO_NUM_48 | onboard RGB LED (i2s_clockless_led_strip, GRB, 1 led)
 
 # Alarm states
+Shared config: `packages/alarm_state.yaml` (LED, select, UAP text_sensor),
+included with vars `led_pin` and `none_brightness` (here 50%).
 Set via select `select.alarm_alarm_state` (entity "Alarm State").
 
  Option | LED
 --------|------------------------------------------
  Off    | off
- None   | steady green, 20% brightness (no alert)
+ None   | steady green, `none_brightness` (no alert)
  Yellow | amber pulse (red 100%, green 50%), ~2s period, 10%..100%
  Red    | red strobe, 250ms on / 250ms off
 
