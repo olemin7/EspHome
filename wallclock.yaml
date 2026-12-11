@@ -16,11 +16,16 @@ esphome:
   name: wallclock
   friendly_name: WallClock
   name_add_mac_suffix: true
+  # esp_sntp_* calls in the time fallback interval below.
+  includes:
+    - "<esp_sntp.h>"
   
   on_boot:
   - priority: -100
     then:
       lambda: |-
+        // SNTP is only a fallback: keep it off until the time interval starts it.
+        esp_sntp_stop();
         id(display_max7219digit_1).update();
 esp32:
   variant: esp32c3
@@ -56,6 +61,10 @@ globals:
   - id: time_sync_done
     type: bool
     initial_value: "false"
+  # millis() of the last Home Assistant time sync; 0 = never.
+  - id: ha_time_synced_ms
+    type: uint32_t
+    initial_value: "0"
 
 packages:
   alarm_state: !include
@@ -141,7 +150,7 @@ display:
     cs_pin: GPIO5
     intensity: 0
     lambda: |-
-      auto time_now = id(sntp_time).now();
+      auto time_now = id(ha_time).now();
       if (time_now.is_valid()) {
         it.printf(16, 0, id(font_clock), TextAlign::TOP_CENTER, "%d:%02d", time_now.hour, time_now.minute);
       }else{
@@ -162,19 +171,49 @@ font:
     id: font_default
     size: 8
 
-time:  
-  - platform: sntp
-    id: sntp_time
+# Time source: Home Assistant first, SNTP as fallback. Both set the same
+# system clock; the interval below keeps SNTP stopped while HA time is fresh.
+time:
+  - platform: homeassistant
+    id: ha_time
+    # Also requested on every API connect.
+    update_interval: 15min
     on_time_sync:
       then:
-        lambda: |-
-          id(display_max7219digit_1).update();
-          
-    update_interval: 12h
+        - lambda: |-
+            id(ha_time_synced_ms) = millis();
+            id(display_max7219digit_1).update();
     on_time:
       - seconds: 0
         minutes: /1
         then:
           lambda: |-
             id(display_max7219digit_1).update();
- 
+
+  - platform: sntp
+    id: sntp_time
+    update_interval: 12h
+    on_time_sync:
+      then:
+        lambda: |-
+          ESP_LOGI("time", "SNTP sync (fallback)");
+          id(display_max7219digit_1).update();
+
+interval:
+  - interval: 30s
+    then:
+      - lambda: |-
+          // HA syncs every 15 min; 1 h without a sync means HA is gone.
+          const uint32_t ha_stale_ms = 60UL * 60UL * 1000UL;
+          // After boot give HA this long to send the time before SNTP starts.
+          const uint32_t boot_grace_ms = 2UL * 60UL * 1000UL;
+          const uint32_t last = id(ha_time_synced_ms);
+          const bool ha_fresh = last != 0 && (millis() - last) < ha_stale_ms;
+          const bool want_sntp = !ha_fresh && millis() > boot_grace_ms;
+          if (want_sntp && !esp_sntp_enabled()) {
+            ESP_LOGW("time", "No HA time, starting SNTP fallback");
+            esp_sntp_init();
+          } else if (!want_sntp && esp_sntp_enabled()) {
+            ESP_LOGI("time", "Using HA time, SNTP stopped");
+            esp_sntp_stop();
+          }

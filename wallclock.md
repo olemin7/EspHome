@@ -27,6 +27,12 @@ GPIO_NUM_21 |     | TX   |
 Same "Alarm State" logic as alarm.yaml, from `packages/alarm_state.yaml`
 (see alarm.md). LED on GPIO21, "None" green at 20%.
 
+# Time
+Home Assistant time first (`ha_time`, synced on API connect and every
+15 min), SNTP as fallback. SNTP is stopped at boot; a 30 s interval starts
+it when HA has not sent the time for 1 h (or within 2 min after boot) and
+stops it again once HA time is back. Both write the same system clock.
+
 # Display MAX7219 
 https://fonts2u.com/pixelmix-regular.font?ptext=12%3A33&size=
 
