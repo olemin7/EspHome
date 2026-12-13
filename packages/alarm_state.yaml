@@ -17,7 +17,7 @@ light:
     name: Alarm LED
     id: light_i2s_clockless_led_strip_1
     pin: ${led_pin}
-    channel_colors: GRB
+    channel_colors: ${led_channel_colors}
     num_leds: 1
     # Stay dark after reboot until Home Assistant sets an alarm state.
     restore_mode: ALWAYS_OFF

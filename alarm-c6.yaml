@@ -1,0 +1,45 @@
+# Board: ESP32-S3 DevKitC-1 (Espressif)
+# Definition: definitions/boards/esp32-s3-devkitc-1/manifest.yaml
+
+esphome:
+  name: alarm-c6
+  friendly_name: alarm_c6
+
+esp32:
+  variant: ESP32C6
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: "eBvD/0aeHqkwbxEr6lDSPEtpzGJOrXSr911WrjiC7Fc="
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: alarm_c6 Fallback Hotspot
+    password: "8BzuYwKKpW8W"
+
+captive_portal:
+
+packages:
+  alarm_state: !include
+    file: packages/alarm_state.yaml
+    vars:
+      led_pin: GPIO8
+      none_brightness: 50%
+      led_channel_colors: RGB
+
+
+sensor:
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+ 

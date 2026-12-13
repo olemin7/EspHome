@@ -5,12 +5,12 @@ substitutions:
   #64:E8:33:88:11:DC
   #64:E8:33:87:D7:D0
   #64:E8:33:88:23:54
-  display_rotation: "180"
-  display_reverse: "true"
+  # display_rotation: "180"
+  # display_reverse: "true"
   #----------------------
   #64:E8:33:88:55:58
-  # display_rotation: "0"
-  # display_reverse: "true"
+  display_rotation: "0"
+  display_reverse: "true"
   
 esphome:
   name: wallclock
@@ -72,7 +72,7 @@ packages:
     vars:
       led_pin: GPIO21
       none_brightness: 20%
-
+      led_channel_colors: GRB
 i2c:
   - id: i2c_1
     scl: 9
