@@ -26,6 +26,10 @@ GPIO_NUM_21 |     | TX   |
 # Alarm LED
 Same "Alarm State" logic as alarm.yaml, from `packages/alarm_state.yaml`
 (see alarm.md). LED on GPIO21, "None" green at 20%.
+Night dimming: when `day_night` switches to night (ambient light vs the
+"Day/Night Threshold" number), `alarm_brightness_scale` is set to
+`alarm_night_scale` (0.2) and the current Alarm State is re-applied; back to
+1.0 at day. The scale multiplies every state (None, Yellow pulse, Red strobe).
 
 # Time
 Home Assistant time first (`ha_time`, synced on API connect and every

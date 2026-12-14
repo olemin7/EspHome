@@ -5,12 +5,14 @@ substitutions:
   #64:E8:33:88:11:DC
   #64:E8:33:87:D7:D0
   #64:E8:33:88:23:54
-  # display_rotation: "180"
-  # display_reverse: "true"
+  display_rotation: "180"
+  display_reverse: "true"
   #----------------------
   #64:E8:33:88:55:58
-  display_rotation: "0"
-  display_reverse: "true"
+  # display_rotation: "0"
+  # display_reverse: "true"
+  # Alarm LED brightness scale at night (day = 1.0), see day_night below.
+  alarm_night_scale: "0.5"
   
 esphome:
   name: wallclock
@@ -71,7 +73,7 @@ packages:
     file: packages/alarm_state.yaml
     vars:
       led_pin: GPIO21
-      none_brightness: 20%
+      none_brightness: 50%
       led_channel_colors: GRB
 i2c:
   - id: i2c_1
@@ -131,12 +133,19 @@ binary_sensor:
       then:
         - lambda: |-
             id(display_max7219digit_1).intensity(0);
+            id(alarm_brightness_scale) = ${alarm_night_scale};
+            // Re-run the Alarm State actions so the LED picks up the new scale.
+            auto idx = id(alarm_state).active_index();
+            if (idx.has_value()) id(alarm_state).publish_state(*idx);
             ESP_LOGI("day_night", "night");
 
     on_release:
       then:
         - lambda: |-
             id(display_max7219digit_1).intensity(5);
+            id(alarm_brightness_scale) = 1.0f;
+            auto idx = id(alarm_state).active_index();
+            if (idx.has_value()) id(alarm_state).publish_state(*idx);
             ESP_LOGI("day_night", "day");
 spi:
   - id: spi_1

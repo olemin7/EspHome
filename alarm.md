@@ -21,6 +21,10 @@ Set via select `select.alarm_alarm_state` (entity "Alarm State").
  Yellow | amber pulse (red 100%, green 50%), ~2s period, 10%..100%
  Red    | red strobe, 250ms on / 250ms off
 
+Brightness scale: global `alarm_brightness_scale` (default 1.0, applied as
+the light's color_brightness) multiplies all states. This device leaves it at
+1.0; wallclock lowers it at night.
+
 Boot: LED off (light restore_mode ALWAYS_OFF, select initial_option "Off",
 restore_value false) until the ESP connects to HA.
 

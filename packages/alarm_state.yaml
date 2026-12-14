@@ -12,6 +12,14 @@ defaults:
   led_pin: GPIO21
   none_brightness: 50%
 
+globals:
+  # Scale for all alarm LED states (1.0 = full). The device config may change
+  # it (wallclock: day/night) and then re-publish alarm_state to apply it.
+  # Applied as the light's color_brightness, which the effects leave alone.
+  - id: alarm_brightness_scale
+    type: float
+    initial_value: "1.0"
+
 light:
   - platform: i2s_clockless_led_strip
     name: Alarm LED
@@ -29,18 +37,22 @@ light:
           update_interval: 1s
           min_brightness: 10%
           max_brightness: 100%
-      # 250ms red / 250ms off.
-      - strobe:
+      # 250ms on / 250ms off, color set by the caller (red). A lambda instead of
+      # strobe: strobe steps reset color_brightness, which carries the scale.
+      - lambda:
           name: "Red Strobe"
-          colors:
-            - state: true
-              brightness: 100%
-              red: 100%
-              green: 0%
-              blue: 0%
-              duration: 250ms
-            - state: false
-              duration: 250ms
+          update_interval: 250ms
+          lambda: |-
+            static bool on = false;
+            on = !on;
+            auto call = id(light_i2s_clockless_led_strip_1).turn_on();
+            // Brightness 0 with state on (as strobe does): turning off would stop the effect.
+            call.set_state(true);
+            call.set_brightness(on ? 1.0f : 0.0f);
+            call.set_transition_length(0);
+            call.set_publish(false);
+            call.set_save(false);
+            call.perform();
 
 select:
   - platform: template
@@ -73,6 +85,7 @@ select:
                   id: light_i2s_clockless_led_strip_1
                   effect: none
                   brightness: ${none_brightness}
+                  color_brightness: !lambda 'return id(alarm_brightness_scale);'
                   red: 0%
                   green: 100%
                   blue: 0%
@@ -85,6 +98,7 @@ select:
                   id: light_i2s_clockless_led_strip_1
                   effect: "Yellow Pulse"
                   brightness: 100%
+                  color_brightness: !lambda 'return id(alarm_brightness_scale);'
                   red: 0%
                   green: 0%
                   blue: 100%
@@ -96,6 +110,7 @@ select:
                   id: light_i2s_clockless_led_strip_1
                   effect: "Red Strobe"
                   brightness: 100%
+                  color_brightness: !lambda 'return id(alarm_brightness_scale);'
                   red: 100%
                   green: 0%
                   blue: 0%
