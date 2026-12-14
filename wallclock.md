@@ -24,11 +24,19 @@ GPIO_NUM_20 |     | RX   |
 GPIO_NUM_21 |     | TX   |
 
 # Alarm LED
-Same "Alarm State" logic as alarm.yaml, from `packages/alarm_state.yaml`
-(see alarm.md). LED on GPIO21, "None" green at 20%.
+Optional, set at compile time with the `alarm_led` substitution:
+- `"1"`: LED fitted. Same "Alarm State" logic as alarm.yaml, from
+  `packages/alarm_state.yaml` (see alarm.md).
+- `"0"`: no LED. The package is replaced by an empty one (Jinja expression
+  in `packages:`) and the alarm lines in the day/night lambdas sit in
+  `#if ${alarm_led}`, so there is no Alarm LED, Alarm State or UAP sensor
+  in the build. One-off build without editing the file:
+  `esphome -s alarm_led 0 run wallclock.yaml`.
+
+LED on GPIO21, "None" green at 50%.
 Night dimming: when `day_night` switches to night (ambient light vs the
 "Day/Night Threshold" number), `alarm_brightness_scale` is set to
-`alarm_night_scale` (0.2) and the current Alarm State is re-applied; back to
+`alarm_night_scale` (0.5) and the current Alarm State is re-applied; back to
 1.0 at day. The scale multiplies every state (None, Yellow pulse, Red strobe,
 Disconnected green blink).
 HA not connected for 10 s: LED blinks green ("Disconnected" state, see alarm.md).

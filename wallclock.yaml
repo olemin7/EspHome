@@ -11,8 +11,18 @@ substitutions:
   #64:E8:33:88:55:58
   # display_rotation: "0"
   # display_reverse: "true"
+  
+  # 1 = alarm LED fitted, 0 = no LED: the alarm package and the alarm code
+  alarm_led: "0"
   # Alarm LED brightness scale at night (day = 1.0), see day_night below.
   alarm_night_scale: "0.5"
+  # Used by packages: below only when alarm_led is 1.
+  alarm_package: !include
+    file: packages/alarm_state.yaml
+    vars:
+      led_pin: GPIO21
+      none_brightness: 50%
+      led_channel_colors: GRB
   
 esphome:
   name: wallclock
@@ -70,12 +80,8 @@ globals:
     initial_value: "0"
 
 packages:
-  alarm_state: !include
-    file: packages/alarm_state.yaml
-    vars:
-      led_pin: GPIO21
-      none_brightness: 50%
-      led_channel_colors: GRB
+  # Empty package when there is no alarm LED.
+  alarm_state: ${ alarm_package if alarm_led | int else {} }
 i2c:
   - id: i2c_1
     scl: 9
@@ -134,19 +140,25 @@ binary_sensor:
       then:
         - lambda: |-
             id(display_max7219digit_1).intensity(0);
-            id(alarm_brightness_scale) = ${alarm_night_scale};
+            // Alarm ids are used without id(): ESPHome checks every id() in a
+            // lambda even inside #if 0. Same C++ that id() would generate.
+            #if ${alarm_led}
+            alarm_brightness_scale->value() = ${alarm_night_scale};
             // Re-run the Alarm State actions so the LED picks up the new scale.
-            auto idx = id(alarm_state).active_index();
-            if (idx.has_value()) id(alarm_state).publish_state(*idx);
+            auto idx = alarm_state->active_index();
+            if (idx.has_value()) alarm_state->publish_state(*idx);
+            #endif
             ESP_LOGI("day_night", "night");
 
     on_release:
       then:
         - lambda: |-
             id(display_max7219digit_1).intensity(5);
-            id(alarm_brightness_scale) = 1.0f;
-            auto idx = id(alarm_state).active_index();
-            if (idx.has_value()) id(alarm_state).publish_state(*idx);
+            #if ${alarm_led}
+            alarm_brightness_scale->value() = 1.0f;
+            auto idx = alarm_state->active_index();
+            if (idx.has_value()) alarm_state->publish_state(*idx);
+            #endif
             ESP_LOGI("day_night", "day");
 spi:
   - id: spi_1
