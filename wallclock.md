@@ -29,7 +29,15 @@ Same "Alarm State" logic as alarm.yaml, from `packages/alarm_state.yaml`
 Night dimming: when `day_night` switches to night (ambient light vs the
 "Day/Night Threshold" number), `alarm_brightness_scale` is set to
 `alarm_night_scale` (0.2) and the current Alarm State is re-applied; back to
-1.0 at day. The scale multiplies every state (None, Yellow pulse, Red strobe).
+1.0 at day. The scale multiplies every state (None, Yellow pulse, Red strobe,
+Disconnected green blink).
+HA not connected for 10 s: LED blinks green ("Disconnected" state, see alarm.md).
+
+# Wi-Fi
+Mesh with several `chamber` APs. `enable_btm` / `enable_rrm` are off on
+purpose: they disable ESPHome's `post_connect_roaming`, which rescans every
+5 min and moves to an AP at least 10 dB stronger. With them on, the clock
+stayed on a -74 dB AP next to a -44 dB one after a failed connect.
 
 # Time
 Home Assistant time first (`ha_time`, synced on API connect and every

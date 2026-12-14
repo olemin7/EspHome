@@ -3,6 +3,9 @@
 Guide for AI agents working in this repo: ESPHome device configs that are
 controlled from Home Assistant (HA).
 
+## acronims
+HA Home Assistant https://www.home-assistant.io/
+
 ## Repo layout
 
 - One device per file: `<device>.yaml` holds the ESPHome config and

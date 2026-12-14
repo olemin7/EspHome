@@ -20,6 +20,14 @@ Set via select `select.alarm_alarm_state` (entity "Alarm State").
  None   | steady green, `none_brightness` (no alert)
  Yellow | amber pulse (red 100%, green 50%), ~2s period, 10%..100%
  Red    | red strobe, 250ms on / 250ms off
+ Disconnected | green blink, 500ms on / 500ms off (HA not connected, set by the device)
+
+HA link indicator (in the package): a 1 s interval checks for an API client
+subscribed to states (HA; an `esphome logs` session does not count). After
+10 s without HA the select switches to "Disconnected" (log: `HA not
+connected`). When HA is back, the last `uap_air_alert_level` value is mapped
+again, and HA also re-sends it on connect. Covers Wi-Fi loss too, and the
+first ~10 s after boot if HA has not connected yet.
 
 Brightness scale: global `alarm_brightness_scale` (default 1.0, applied as
 the light's color_brightness) multiplies all states. This device leaves it at

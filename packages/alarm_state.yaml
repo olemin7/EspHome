@@ -53,6 +53,20 @@ light:
             call.set_publish(false);
             call.set_save(false);
             call.perform();
+      # 500ms on / 500ms off, color set by the caller (green). Shown while HA is not connected.
+      - lambda:
+          name: "Green Blink"
+          update_interval: 500ms
+          lambda: |-
+            static bool on = false;
+            on = !on;
+            auto call = id(light_i2s_clockless_led_strip_1).turn_on();
+            call.set_state(true);
+            call.set_brightness(on ? 1.0f : 0.0f);
+            call.set_transition_length(0);
+            call.set_publish(false);
+            call.set_save(false);
+            call.perform();
 
 select:
   - platform: template
@@ -64,6 +78,8 @@ select:
       - "None"
       - "Yellow"
       - "Red"
+      # Set by the device itself while HA is not connected (see interval below).
+      - "Disconnected"
     initial_option: "Off"
     # Do not restore from flash: the LED stays off after reboot until HA sends a state.
     restore_value: false
@@ -114,6 +130,18 @@ select:
                   red: 100%
                   green: 0%
                   blue: 0%
+        - if:
+            condition:
+              lambda: 'return x == "Disconnected";'
+            then:
+              - light.turn_on:
+                  id: light_i2s_clockless_led_strip_1
+                  effect: "Green Blink"
+                  brightness: 100%
+                  color_brightness: !lambda 'return id(alarm_brightness_scale);'
+                  red: 0%
+                  green: 100%
+                  blue: 0%
 
 # Follow the Ukraine Alarm Pro level directly. HA sends the current value on
 # every API (re)connect, so the LED gets the right state after an ESP reboot
@@ -133,3 +161,33 @@ text_sensor:
               if (x == "yellow") return "Yellow";
               if (x == "red" || x == "unrecognized") return "Red";
               return "Off";
+
+# HA link indicator: after 10 s without a Home Assistant API client, show
+# "Disconnected" (green blink). When HA is back, re-apply the last alarm level;
+# HA also re-sends it on connect.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Short API reconnects should not change the LED.
+          const uint32_t link_lost_delay_ms = 10UL * 1000UL;
+          static uint32_t down_since_ms = 0;
+          static bool link_lost = false;
+          // true = count only clients subscribed to states (HA), not `esphome logs`.
+          if (api::global_api_server->is_connected(true)) {
+            down_since_ms = 0;
+            if (link_lost) {
+              link_lost = false;
+              ESP_LOGI("ha_link", "HA connected, restoring alarm state");
+              // Re-run the level -> option mapping of uap_air_alert_level.
+              const std::string level = id(uap_air_alert_level).state;
+              id(uap_air_alert_level).publish_state(level);
+            }
+            return;
+          }
+          if (link_lost) return;
+          if (down_since_ms == 0) down_since_ms = millis();
+          if (millis() - down_since_ms < link_lost_delay_ms) return;
+          link_lost = true;
+          ESP_LOGW("ha_link", "HA not connected");
+          id(alarm_state).publish_state("Disconnected");

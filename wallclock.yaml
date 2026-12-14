@@ -52,8 +52,9 @@ wifi:
     ssid: WallClock Fallback Hotspot
     password: "MEIzYN9W32Yx"
 
-  enable_btm: true  # 802.11v BSS Transition Management
-  enable_rrm: true  # 802.11k Radio Resource Management
+  # No enable_btm / enable_rrm: either one turns off ESPHome's
+  # post_connect_roaming (rescan every 5 min, move to an AP >= 10 dB better),
+  # and the clock stayed on a weak AP of the mesh.
   use_address: 192.168.1.216 #64:E8:33:87:D7:D0
   #use_address: 192.168.1.166 #64:E8:33:87:D7:D0
 
